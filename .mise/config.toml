@@ -1,18 +1,23 @@
+# Keep in sync with `version` in .github/workflows/build.yml
+min_version = "2026.12.0"
+
 [tools]
 python = "3.14.10"
 uv = "0.13.11"
 github-cli = "2.106.0"
 
 [settings]
-lockfile = true
 python.uv_venv_auto = "create|source"
-python.uv_venv_create_args = ["--prompt", "pixel-eat-api"]
-
-[hooks]
-enter = "uv sync --group dev -q && pre-commit install > /dev/null"
+python.uv_venv_create_args = ["--prompt", "."]
+locked = true
+locked_verify_provenance = true
 
 [env]
+UV_PYTHON_PREFERENCE = "only-system"
 STORAGE_BUCKET = "posts"
 
 [task_config]
 includes = [".mise/tasks.toml"]
+
+[hooks]
+enter = "uv sync --group dev -q && pre-commit install > /dev/null"
