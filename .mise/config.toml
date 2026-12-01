@@ -1,9 +1,18 @@
 [tools]
-python = "3.14"
-uv = "0.11.27"
+python = "3.14.10"
+uv = "0.13.11"
+github-cli = "2.102.0"
 
 [settings]
+lockfile = true
 python.uv_venv_auto = "create|source"
+python.uv_venv_create_args = ["--prompt", "pixel-eat-api"]
 
 [hooks]
 enter = "uv sync --group dev -q && pre-commit install > /dev/null"
+
+[env]
+STORAGE_BUCKET = "posts"
+
+[task_config]
+includes = [".mise/tasks.toml"]
