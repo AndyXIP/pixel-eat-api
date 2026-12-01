@@ -1,4 +1,4 @@
-# Keep in sync with `version` in .github/workflows/build.yml
+# Keep in sync with `version` in .github/actions/mise-install/action.yml
 min_version = "2026.12.0"
 
 [tools]
