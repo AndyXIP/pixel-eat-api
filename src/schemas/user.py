@@ -1,7 +1,7 @@
-from pydantic import BaseModel
-from typing import Optional
-from enum import Enum
 import uuid
+from enum import Enum
+
+from pydantic import BaseModel
 
 
 class NotificationPref(str, Enum):
@@ -14,23 +14,23 @@ class UserCreate(BaseModel):
     username: str
     display_name: str
     notification_pref: NotificationPref = NotificationPref.both
-    notification_time: Optional[str] = None  # "HH:MM"
+    notification_time: str | None = None  # "HH:MM"
 
 
 class UserUpdate(BaseModel):
-    display_name: Optional[str] = None
-    avatar_url: Optional[str] = None
-    notification_pref: Optional[NotificationPref] = None
-    notification_time: Optional[str] = None
+    display_name: str | None = None
+    avatar_url: str | None = None
+    notification_pref: NotificationPref | None = None
+    notification_time: str | None = None
 
 
 class UserResponse(BaseModel):
     id: uuid.UUID
     username: str
     display_name: str
-    avatar_url: Optional[str] = None
+    avatar_url: str | None = None
     notification_pref: NotificationPref
-    notification_time: Optional[str] = None
+    notification_time: str | None = None
 
 
 class UserProfile(UserResponse):

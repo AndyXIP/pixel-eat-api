@@ -1,13 +1,13 @@
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
-from typing import Optional
-from datetime import datetime, timedelta, timezone
 import json
 import uuid
+from datetime import UTC, datetime, timedelta
 
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+
+from config import settings
+from database import supabase
 from dependencies import get_current_user
 from services import post_service
-from database import supabase
-from config import settings
 
 router = APIRouter(prefix="/posts", tags=["posts"])
 
@@ -17,7 +17,7 @@ async def create_post(
     vessel_type: str = Form(...),
     is_hot: bool = Form(...),
     ingredient_ids: str = Form(...),  # JSON array of UUIDs
-    caption: Optional[str] = Form(None),
+    caption: str | None = Form(None),
     late_post_mins: int = Form(0),
     photo: UploadFile = File(...),
     user: dict = Depends(get_current_user),
@@ -59,7 +59,7 @@ async def create_quick_post(data: dict, user: dict = Depends(get_current_user)):
     from schemas.post import QuickPostCreate
 
     body = QuickPostCreate(**data)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     post_id = str(uuid.uuid4())
     post_row = {
         "id": post_id,

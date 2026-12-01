@@ -1,9 +1,12 @@
 import calendar
+import contextlib
+from datetime import UTC, datetime, timedelta
+from typing import Any, cast
+
 from fastapi import APIRouter, Depends
+
 from database import supabase
 from dependencies import get_current_user
-from datetime import datetime, timezone, timedelta
-from typing import Any, cast
 
 router = APIRouter(prefix="/diary", tags=["diary"])
 
@@ -31,21 +34,19 @@ def _ordinal(n: int) -> str:
 
 
 def _parse_dt(dt_str: str) -> datetime:
-    dt = datetime.fromisoformat(dt_str.replace("Z", "+00:00"))
+    dt = datetime.fromisoformat(dt_str)
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     return dt
 
 
 def _day_streak(posts_data: list[dict[str, Any]]) -> int:
     """Count consecutive days ending today that have at least one post."""
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
     days_with_posts = set()
     for p in posts_data:
-        try:
+        with contextlib.suppress(KeyError, TypeError, ValueError):
             days_with_posts.add(_parse_dt(p["posted_at"]).date())
-        except Exception:
-            pass
     streak = 0
     current = today
     while current in days_with_posts:
@@ -90,11 +91,11 @@ async def get_dish_history(user: dict = Depends(get_current_user)):
 
 @router.get("")
 async def get_diary(user: dict = Depends(get_current_user)):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     year, month = now.year, now.month
     _, days_in_month = calendar.monthrange(year, month)
-    month_start = datetime(year, month, 1, tzinfo=timezone.utc)
-    month_end = datetime(year, month, days_in_month, 23, 59, 59, tzinfo=timezone.utc)
+    month_start = datetime(year, month, 1, tzinfo=UTC)
+    month_end = datetime(year, month, days_in_month, 23, 59, 59, tzinfo=UTC)
 
     # All user posts (for streak + total stats)
     all_posts_result = (

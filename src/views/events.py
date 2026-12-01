@@ -1,15 +1,17 @@
+from datetime import UTC, datetime
+from typing import Any, cast
+
 from fastapi import APIRouter, Depends, HTTPException
+
 from database import supabase
 from dependencies import get_current_user
-from datetime import datetime, timezone
-from typing import Any, cast
 
 router = APIRouter(prefix="/events", tags=["events"])
 
 
 @router.get("/current")
 async def get_current_event(user: dict = Depends(get_current_user)):
-    now = datetime.now(timezone.utc).isoformat()
+    now = datetime.now(UTC).isoformat()
     result = (
         supabase.table("events")
         .select(

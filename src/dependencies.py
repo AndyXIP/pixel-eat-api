@@ -1,6 +1,8 @@
 import logging
+
 from fastapi import Depends, HTTPException, status
-from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+
 from database import supabase
 
 logger = logging.getLogger(__name__)
@@ -23,4 +25,4 @@ async def get_current_user(
         logger.error("get_current_user failed: %s", e)
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token"
-        )
+        ) from e

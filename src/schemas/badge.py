@@ -1,8 +1,8 @@
-from pydantic import BaseModel
-from typing import Optional
-from enum import Enum
-from datetime import datetime
 import uuid
+from datetime import datetime
+from enum import Enum
+
+from pydantic import BaseModel
 
 
 class BadgeConditionType(str, Enum):
@@ -33,4 +33,4 @@ class BadgeResponse(BaseModel):
 class UserBadgeResponse(BaseModel):
     badge: BadgeResponse
     earned_at: datetime
-    post_id: Optional[uuid.UUID] = None
+    post_id: uuid.UUID | None = None

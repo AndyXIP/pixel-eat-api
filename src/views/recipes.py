@@ -1,8 +1,9 @@
 import uuid
+from datetime import date
+from typing import Any, cast
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
-from typing import Any, Optional, List, cast
-from datetime import datetime
 
 from database import supabase
 from dependencies import get_current_user
@@ -12,9 +13,9 @@ router = APIRouter(prefix="/recipes", tags=["recipes"])
 
 class RecipeCreate(BaseModel):
     name: str
-    cuisine: Optional[str] = None
-    notes: Optional[str] = None
-    ingredients: List[str] = []
+    cuisine: str | None = None
+    notes: str | None = None
+    ingredients: list[str] = []
 
 
 def _ordinal(n: int) -> str:
@@ -23,13 +24,13 @@ def _ordinal(n: int) -> str:
     return f"{n}" + {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
 
 
-def _fmt_last_made(date_str: Optional[str]) -> Optional[str]:
+def _fmt_last_made(date_str: str | None) -> str | None:
     if not date_str:
         return None
     try:
-        dt = datetime.strptime(date_str, "%Y-%m-%d")
-        return f"{dt.strftime('%b')} {_ordinal(dt.day)}, {dt.year}"
-    except Exception:
+        d = date.fromisoformat(date_str)
+        return f"{d.strftime('%b')} {_ordinal(d.day)}, {d.year}"
+    except ValueError:
         return date_str
 
 

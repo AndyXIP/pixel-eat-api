@@ -1,7 +1,7 @@
-from pydantic import BaseModel
-from typing import Optional, List
-from datetime import datetime
 import uuid
+from datetime import datetime
+
+from pydantic import BaseModel
 
 
 class PostIngredientIn(BaseModel):
@@ -11,9 +11,9 @@ class PostIngredientIn(BaseModel):
 class PostCreate(BaseModel):
     vessel_type: str
     is_hot: bool
-    caption: Optional[str] = None
+    caption: str | None = None
     late_post_mins: int = 0
-    ingredient_ids: List[uuid.UUID]
+    ingredient_ids: list[uuid.UUID]
 
 
 class PostResponse(BaseModel):
@@ -22,7 +22,7 @@ class PostResponse(BaseModel):
     photo_url: str
     vessel_type: str
     is_hot: bool
-    caption: Optional[str] = None
+    caption: str | None = None
     posted_at: datetime
     expires_at: datetime
     late_post_mins: int
@@ -31,12 +31,12 @@ class PostResponse(BaseModel):
 class QuickPostCreate(BaseModel):
     vessel_type: str
     is_hot: bool
-    caption: Optional[str] = None
-    toppings: List[str] = []
+    caption: str | None = None
+    toppings: list[str] = []
 
 
 class FeedPost(PostResponse):
     user_username: str
     user_display_name: str
-    user_avatar_url: Optional[str] = None
-    ingredient_ids: List[uuid.UUID] = []
+    user_avatar_url: str | None = None
+    ingredient_ids: list[uuid.UUID] = []

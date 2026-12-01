@@ -1,11 +1,13 @@
+import uuid
+from typing import Any, cast
+
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from postgrest import CountMethod
+
+from database import supabase
 from dependencies import get_current_user
 from schemas.user import UserUpdate
 from services.storage_service import upload_post_photo
-from database import supabase
-from typing import Any, cast
-from postgrest import CountMethod
-import uuid
 
 router = APIRouter(prefix="/users", tags=["users"])
 

@@ -1,10 +1,11 @@
-from datetime import date, datetime, timezone
-from typing import Any, List, cast
-from database import supabase
 import uuid
+from datetime import UTC, date, datetime
+from typing import Any, cast
+
+from database import supabase
 
 
-async def evaluate_badges(user_id: str, post_id: uuid.UUID) -> List[dict]:
+async def evaluate_badges(user_id: str, post_id: uuid.UUID) -> list[dict]:
     """
     Run badge evaluation after a post is created.
     Returns a list of newly earned badge records.
@@ -17,10 +18,10 @@ async def evaluate_badges(user_id: str, post_id: uuid.UUID) -> List[dict]:
     return earned
 
 
-async def _check_seasonal_badges(user_id: str, post_id: uuid.UUID) -> List[dict]:
+async def _check_seasonal_badges(user_id: str, post_id: uuid.UUID) -> list[dict]:
     """Award seasonal badges for any seasonal ingredients used in this post."""
     earned = []
-    today = date.today()
+    today = datetime.now(UTC).date()
 
     # Get ingredients on this post that are seasonal and currently available
     result = (
@@ -40,13 +41,14 @@ async def _check_seasonal_badges(user_id: str, post_id: uuid.UUID) -> List[dict]
             continue
         available_from = cast(str | None, ing.get("available_from"))
         available_until = cast(str | None, ing.get("available_until"))
-        if available_from and available_until:
-            if (
-                date.fromisoformat(available_from)
-                <= today
-                <= date.fromisoformat(available_until)
-            ):
-                seasonal_ingredient_ids.add(ing["id"])
+        if (
+            available_from
+            and available_until
+            and date.fromisoformat(available_from)
+            <= today
+            <= date.fromisoformat(available_until)
+        ):
+            seasonal_ingredient_ids.add(ing["id"])
 
     if not seasonal_ingredient_ids:
         return earned
@@ -69,7 +71,7 @@ async def _check_seasonal_badges(user_id: str, post_id: uuid.UUID) -> List[dict]
     return earned
 
 
-async def _check_streak_badges(user_id: str, post_id: uuid.UUID) -> List[dict]:
+async def _check_streak_badges(user_id: str, post_id: uuid.UUID) -> list[dict]:
     """Award streak badges based on consecutive posting days."""
     earned = []
 
@@ -135,7 +137,7 @@ def _award_badge(user_id: str, badge_id: str, post_id: uuid.UUID) -> dict:
         "user_id": user_id,
         "badge_id": badge_id,
         "post_id": str(post_id),
-        "earned_at": datetime.now(timezone.utc).isoformat(),
+        "earned_at": datetime.now(UTC).isoformat(),
     }
     supabase.table("user_badges").insert(record).execute()
     return record

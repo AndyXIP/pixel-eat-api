@@ -1,7 +1,9 @@
-from fastapi import APIRouter, Depends
-from dependencies import get_current_user
-from database import supabase
 import uuid
+
+from fastapi import APIRouter, Depends
+
+from database import supabase
+from dependencies import get_current_user
 
 router = APIRouter(prefix="/users", tags=["badges"])
 
