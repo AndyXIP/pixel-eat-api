@@ -136,9 +136,12 @@ pixel-eat-api/
 │       ├── recipes.py
 │       ├── profile.py
 │       └── friends_mock.py
-├── .env.example                # Environment variable template
-├── Makefile                    # Dev commands
-├── mise.toml                   # Tool versions (Python, uv)
+├── .mise/
+│   ├── config.toml             # Tool versions, settings, env, hooks
+│   ├── config.local.toml.example  # Local secrets template (copy to config.local.toml)
+│   ├── mise.lock               # Locked tool versions
+│   └── tasks.toml              # Dev commands (mise run <task>)
+├── Dockerfile
 ├── pyproject.toml              # Project metadata and dependencies
 ├── uv.lock                     # Locked dependency graph
 └── README.md
@@ -154,7 +157,7 @@ pixel-eat-api/
 # Install mise if you don't have it
 brew install mise
 
-# From the repo root — installs Python 3.14 and uv as declared in mise.toml
+# From the repo root — installs the tools pinned in .mise/config.toml
 mise install
 ```
 
@@ -164,17 +167,17 @@ mise install
 uv sync
 ```
 
-**Create a `.env` file** (see [Configuration](#configuration) below):
+**Create your local mise config** (see [Configuration](#configuration) below):
 
 ```bash
-cp .env.example .env
+cp .mise/config.local.toml.example .mise/config.local.toml
 # Fill in your Supabase credentials
 ```
 
 **Start the development server:**
 
 ```bash
-make run
+mise run dev
 ```
 
 The API will be available at `http://127.0.0.1:8000`
@@ -182,16 +185,25 @@ The API will be available at `http://127.0.0.1:8000`
 - Swagger UI: `http://127.0.0.1:8000/docs`
 - ReDoc: `http://127.0.0.1:8000/redoc`
 
+**Other tasks** (`mise tasks` lists them all):
+
+| Command | Description |
+|---|---|
+| `mise run dev` | Start the app with auto-reload |
+| `mise run check` | Lint and type check (ruff + ty) |
+| `mise run fix` | Fix lint issues and format code |
+| `mise run build` | Build the Docker image |
+
 ---
 
 ## Configuration
 
-All configuration is loaded from environment variables via Pydantic Settings.
+All configuration is loaded from environment variables via Pydantic Settings. Locally, mise sets them: secrets go in the gitignored `.mise/config.local.toml`, and non-secret values in `.mise/config.toml`.
 
 | Variable | Required | Description |
 |---|---|---|
 | `SUPABASE_URL` | Yes | Supabase project URL (`https://your-project.supabase.co`) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Yes | Service role JWT for server-side operations |
+| `SUPABASE_SERVICE_KEY` | Yes | Service role JWT for server-side operations |
 | `STORAGE_BUCKET` | No | Storage bucket name (default: `posts`) |
 | `BASE_URL` | No | API base URL (default: `http://127.0.0.1:8000`) |
 
