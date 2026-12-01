@@ -21,10 +21,7 @@ def _fmt(row: dict[str, Any]) -> dict:
 @router.get("")
 async def get_friends(user: dict = Depends(get_current_user)):
     follows = (
-        supabase.table("follows")
-        .select("following_id")
-        .eq("follower_id", user["id"])
-        .execute()
+        supabase.table("follows").select("following_id").eq("follower_id", user["id"]).execute()
     )
     ids = [f["following_id"] for f in cast(list[dict[str, Any]], follows.data)]
     if not ids:

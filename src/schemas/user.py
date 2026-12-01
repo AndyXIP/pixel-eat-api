@@ -1,10 +1,10 @@
 import uuid
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel
 
 
-class NotificationPref(str, Enum):
+class NotificationPref(StrEnum):
     lunch = "lunch"
     dinner = "dinner"
     both = "both"

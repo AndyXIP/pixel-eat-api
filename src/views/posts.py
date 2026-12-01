@@ -29,7 +29,7 @@ async def create_post(
     except ValueError, json.JSONDecodeError:
         raise HTTPException(
             status_code=422, detail="ingredient_ids must be a JSON array of UUIDs"
-        )
+        ) from None
 
     post_data = PostCreate(
         vessel_type=vessel_type,
@@ -80,9 +80,7 @@ async def create_quick_post(data: dict, user: dict = Depends(get_current_user)):
 async def get_post(post_id: uuid.UUID, user: dict = Depends(get_current_user)):
     result = (
         supabase.table("posts")
-        .select(
-            "*, users(username, display_name, avatar_url), post_ingredients(ingredient_id)"
-        )
+        .select("*, users(username, display_name, avatar_url), post_ingredients(ingredient_id)")
         .eq("id", str(post_id))
         .single()
         .execute()

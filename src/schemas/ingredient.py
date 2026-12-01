@@ -1,16 +1,16 @@
 import uuid
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel
 
 
-class IngredientTier(str, Enum):
+class IngredientTier(StrEnum):
     always = "always"
     seasonal_bonus = "seasonal_bonus"
     seasonal_limited = "seasonal_limited"
 
 
-class Season(str, Enum):
+class Season(StrEnum):
     spring = "spring"
     summer = "summer"
     autumn = "autumn"

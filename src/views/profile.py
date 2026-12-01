@@ -52,7 +52,8 @@ async def get_my_profile(user: dict = Depends(get_current_user)):
     posts_result = (
         supabase.table("posts")
         .select(
-            "id, photo_url, vessel_type, caption, posted_at, post_ingredients(ingredient_id, ingredients(name))"
+            "id, photo_url, vessel_type, caption, posted_at, post_ingredients(ingredient_id, "
+            "ingredients(name))"
         )
         .eq("user_id", user["id"])
         .order("posted_at", desc=True)
@@ -60,14 +61,10 @@ async def get_my_profile(user: dict = Depends(get_current_user)):
     )
     posts_data = cast(list[dict[str, Any]], posts_result.data)
 
-    recipes_result = (
-        supabase.table("recipes").select("id").eq("user_id", user["id"]).execute()
-    )
+    recipes_result = supabase.table("recipes").select("id").eq("user_id", user["id"]).execute()
     recipes_count = len(cast(list[dict[str, Any]], recipes_result.data))
 
-    badges_result = (
-        supabase.table("user_badges").select("id").eq("user_id", user["id"]).execute()
-    )
+    badges_result = supabase.table("user_badges").select("id").eq("user_id", user["id"]).execute()
     badges_count = len(cast(list[dict[str, Any]], badges_result.data))
 
     ingredient_counter: Counter = Counter()

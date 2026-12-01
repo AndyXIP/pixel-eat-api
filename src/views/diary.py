@@ -61,7 +61,8 @@ async def get_dish_history(user: dict = Depends(get_current_user)):
     result = (
         supabase.table("posts")
         .select(
-            "id, photo_url, vessel_type, caption, posted_at, post_ingredients(ingredient_id, ingredients(name))"
+            "id, photo_url, vessel_type, caption, posted_at, post_ingredients(ingredient_id, "
+            "ingredients(name))"
         )
         .eq("user_id", user["id"])
         .order("posted_at", desc=True)
@@ -101,7 +102,8 @@ async def get_diary(user: dict = Depends(get_current_user)):
     all_posts_result = (
         supabase.table("posts")
         .select(
-            "id, photo_url, vessel_type, caption, posted_at, post_ingredients(ingredient_id, ingredients(name))"
+            "id, photo_url, vessel_type, caption, posted_at, post_ingredients(ingredient_id, "
+            "ingredients(name))"
         )
         .eq("user_id", user["id"])
         .order("posted_at", desc=True)
@@ -114,8 +116,7 @@ async def get_diary(user: dict = Depends(get_current_user)):
         [
             p
             for p in all_posts
-            if _parse_dt(p["posted_at"]).year == year
-            and _parse_dt(p["posted_at"]).month == month
+            if _parse_dt(p["posted_at"]).year == year and _parse_dt(p["posted_at"]).month == month
         ],
         key=lambda p: p["posted_at"],
     )
@@ -167,10 +168,7 @@ async def get_diary(user: dict = Depends(get_current_user)):
 
     # Recipes stats
     all_recipes_result = (
-        supabase.table("recipes")
-        .select("id, created_at")
-        .eq("user_id", user["id"])
-        .execute()
+        supabase.table("recipes").select("id, created_at").eq("user_id", user["id"]).execute()
     )
     all_recipes = cast(list[dict[str, Any]], all_recipes_result.data)
     new_recipes_count = sum(
@@ -181,7 +179,8 @@ async def get_diary(user: dict = Depends(get_current_user)):
     event_result = (
         supabase.table("events")
         .select(
-            "title, description, event_ingredients(label, image_key), event_featured_recipes(recipe_name)"
+            "title, description, event_ingredients(label, image_key), "
+            "event_featured_recipes(recipe_name)"
         )
         .lte("starts_at", now.isoformat())
         .gte("ends_at", now.isoformat())
@@ -199,15 +198,11 @@ async def get_diary(user: dict = Depends(get_current_user)):
             "description": event.get("description") or "",
             "ingredients": [
                 {"label": ei["label"], "imageKey": ei["image_key"]}
-                for ei in cast(
-                    list[dict[str, Any]], event.get("event_ingredients") or []
-                )
+                for ei in cast(list[dict[str, Any]], event.get("event_ingredients") or [])
             ],
             "featuredRecipes": [
                 er["recipe_name"]
-                for er in cast(
-                    list[dict[str, Any]], event.get("event_featured_recipes") or []
-                )
+                for er in cast(list[dict[str, Any]], event.get("event_featured_recipes") or [])
             ],
         }
 

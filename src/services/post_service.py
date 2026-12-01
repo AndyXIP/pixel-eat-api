@@ -95,11 +95,7 @@ async def _validate_ingredients(ingredient_ids: list[uuid.UUID]) -> None:
             continue
         available_from = cast(str | None, row.get("available_from"))
         available_until = cast(str | None, row.get("available_until"))
-        if (
-            available_from
-            and available_until
-            and not (available_from <= today <= available_until)
-        ):
+        if available_from and available_until and not (available_from <= today <= available_until):
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail=f"Ingredient {row['id']} is not currently available.",

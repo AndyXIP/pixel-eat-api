@@ -76,19 +76,17 @@ def _fmt_post(p: dict[str, Any]) -> dict:
 @router.get("")
 async def get_feed(user: dict = Depends(get_current_user)):
     follows = (
-        supabase.table("follows")
-        .select("following_id")
-        .eq("follower_id", user["id"])
-        .execute()
+        supabase.table("follows").select("following_id").eq("follower_id", user["id"]).execute()
     )
-    following_ids = [
-        f["following_id"] for f in cast(list[dict[str, Any]], follows.data)
-    ] + [user["id"]]
+    following_ids = [f["following_id"] for f in cast(list[dict[str, Any]], follows.data)] + [
+        user["id"]
+    ]
 
     result = (
         supabase.table("posts")
         .select(
-            "*, users(display_name, username, avatar_url), post_ingredients(ingredient_id, ingredients(name))"
+            "*, users(display_name, username, avatar_url), post_ingredients(ingredient_id, "
+            "ingredients(name))"
         )
         .in_("user_id", following_ids)
         .order("posted_at", desc=True)
