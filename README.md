@@ -152,7 +152,7 @@ pixel-eat-api/
 
 ## Getting Started
 
-**Prerequisites:** [mise](https://mise.jdx.dev/) (manages Python and uv versions automatically)
+**Prerequisite:** [mise](https://mise.jdx.dev/) 2026.12.0+ (manages Python and uv versions automatically)
 
 ```bash
 # Install mise if you don't have it
