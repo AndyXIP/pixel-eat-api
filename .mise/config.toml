@@ -20,4 +20,4 @@ STORAGE_BUCKET = "posts"
 includes = [".mise/tasks.toml"]
 
 [hooks]
-enter = "uv sync --group dev -q && pre-commit install > /dev/null"
+enter = "uv sync --all-groups -q && pre-commit install --hook-type pre-commit --hook-type pre-push > /dev/null"
