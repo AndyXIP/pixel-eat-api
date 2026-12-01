@@ -16,9 +16,7 @@ router = APIRouter(prefix="/users", tags=["users"])
 async def get_user(user_id: uuid.UUID, user: dict = Depends(get_current_user)):
     result = (
         supabase.table("users")
-        .select(
-            "id, username, display_name, avatar_url, notification_pref, notification_time"
-        )
+        .select("id, username, display_name, avatar_url, notification_pref, notification_time")
         .eq("id", str(user_id))
         .single()
         .execute()
@@ -48,16 +46,9 @@ async def get_user(user_id: uuid.UUID, user: dict = Depends(get_current_user)):
 
 
 @router.post("/me/avatar")
-async def upload_avatar(
-    photo: UploadFile = File(...), user: dict = Depends(get_current_user)
-):
+async def upload_avatar(photo: UploadFile = File(...), user: dict = Depends(get_current_user)):
     url = await upload_post_photo(photo, user["id"])
-    _result = (
-        supabase.table("users")
-        .update({"avatar_url": url})
-        .eq("id", user["id"])
-        .execute()
-    )
+    _result = supabase.table("users").update({"avatar_url": url}).eq("id", user["id"]).execute()
     return {"avatarUrl": url}
 
 

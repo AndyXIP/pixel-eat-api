@@ -15,7 +15,8 @@ async def get_current_event(user: dict = Depends(get_current_user)):
     result = (
         supabase.table("events")
         .select(
-            "title, description, event_ingredients(label, image_key), event_featured_recipes(recipe_name)"
+            "title, description, event_ingredients(label, image_key), "
+            "event_featured_recipes(recipe_name)"
         )
         .lte("starts_at", now)
         .gte("ends_at", now)
@@ -34,15 +35,11 @@ async def get_current_event(user: dict = Depends(get_current_user)):
             "description": event.get("description") or "",
             "ingredients": [
                 {"label": ei["label"], "imageKey": ei["image_key"]}
-                for ei in cast(
-                    list[dict[str, Any]], event.get("event_ingredients") or []
-                )
+                for ei in cast(list[dict[str, Any]], event.get("event_ingredients") or [])
             ],
             "featuredRecipes": [
                 er["recipe_name"]
-                for er in cast(
-                    list[dict[str, Any]], event.get("event_featured_recipes") or []
-                )
+                for er in cast(list[dict[str, Any]], event.get("event_featured_recipes") or [])
             ],
         },
         "lanternProgress": {"filled": 0, "total": 10, "mealsUntilBadge": 10},

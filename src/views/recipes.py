@@ -57,11 +57,7 @@ def _fmt_recipe(r: dict[str, Any], user_profile: dict[str, Any]) -> dict:
 
 def _get_user_profile(user_id: str) -> dict[str, Any]:
     result = (
-        supabase.table("users")
-        .select("username, avatar_url")
-        .eq("id", user_id)
-        .single()
-        .execute()
+        supabase.table("users").select("username, avatar_url").eq("id", user_id).single().execute()
     )
     return cast(dict[str, Any], result.data) if result.data else {}
 
@@ -76,9 +72,7 @@ async def get_recipes(user: dict = Depends(get_current_user)):
         .order("created_at", desc=True)
         .execute()
     )
-    return [
-        _fmt_recipe(r, user_profile) for r in cast(list[dict[str, Any]], result.data)
-    ]
+    return [_fmt_recipe(r, user_profile) for r in cast(list[dict[str, Any]], result.data)]
 
 
 @router.post("", status_code=201)
@@ -106,8 +100,7 @@ async def create_recipe(body: RecipeCreate, user: dict = Depends(get_current_use
     user_profile = _get_user_profile(user["id"])
     recipe = rows[0]
     recipe["recipe_ingredients"] = [
-        {"ingredient_name": name, "sort_order": i}
-        for i, name in enumerate(body.ingredients)
+        {"ingredient_name": name, "sort_order": i} for i, name in enumerate(body.ingredients)
     ]
     return _fmt_recipe(recipe, user_profile)
 
@@ -115,11 +108,7 @@ async def create_recipe(body: RecipeCreate, user: dict = Depends(get_current_use
 @router.delete("/{recipe_id}", status_code=204)
 async def delete_recipe(recipe_id: str, user: dict = Depends(get_current_user)):
     result = (
-        supabase.table("recipes")
-        .delete()
-        .eq("id", recipe_id)
-        .eq("user_id", user["id"])
-        .execute()
+        supabase.table("recipes").delete().eq("id", recipe_id).eq("user_id", user["id"]).execute()
     )
     if not cast(list[dict[str, Any]], result.data):
         raise HTTPException(status_code=404, detail="Recipe not found")

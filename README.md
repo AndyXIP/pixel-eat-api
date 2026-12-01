@@ -105,8 +105,8 @@ Pixel Eat API handles all server-side business logic for the Pixel Eat mobile ap
 ```
 pixel-eat-api/
 ├── .github/
-│   └── workflows/
-│       └── build.yml           # CI: lint, format, type check
+│   ├── actions/mise-install/   # Composite action: install mise + toolchain, uv sync
+│   └── workflows/              # CI: lint + typecheck, test, Docker build + Trivy scan + smoke test
 ├── assets/
 │   └── images/                 # Mock images served at /images
 ├── src/
@@ -141,7 +141,8 @@ pixel-eat-api/
 │   ├── config.local.toml.example  # Local secrets template (copy to config.local.toml)
 │   ├── mise.lock               # Locked tool versions
 │   └── tasks.toml              # Dev commands (mise run <task>)
-├── Dockerfile
+├── Dockerfile                  # Multi-stage Alpine, non-root, HEALTHCHECK
+├── .dockerignore
 ├── pyproject.toml              # Project metadata and dependencies
 ├── uv.lock                     # Locked dependency graph
 └── README.md
@@ -151,7 +152,7 @@ pixel-eat-api/
 
 ## Getting Started
 
-**Prerequisites:** [mise](https://mise.jdx.dev/) (manages Python and uv versions automatically)
+**Prerequisite:** [mise](https://mise.jdx.dev/) 2026.12.0+ (manages Python and uv versions automatically)
 
 ```bash
 # Install mise if you don't have it
@@ -190,7 +191,9 @@ The API will be available at `http://127.0.0.1:8000`
 | Command | Description |
 |---|---|
 | `mise run dev` | Start the app with auto-reload |
-| `mise run check` | Lint and type check (ruff + ty) |
+| `mise run check` | Lint, format check and type check (ruff + ty) |
+| `mise run typecheck` | Type check only (ty) |
+| `mise run test` | Run tests |
 | `mise run fix` | Fix lint issues and format code |
 | `mise run build` | Build the Docker image |
 
@@ -247,7 +250,7 @@ Authorization: Bearer <supabase-jwt>
 - **No sprite handling**: Pixel-art composition happens entirely on-device — the backend never processes sprites
 - **CORS**: Currently open (`allow_origins=["*"]`) — tighten for production
 - **Mock data**: `friends_mock.py` and assets in `assets/images/` support frontend development without real data
-- **CI pipeline**: Push to `main` runs Ruff (lint + format check) and ty (type check) via GitHub Actions
+- **CI pipeline**: Pushes to `main` and PRs run `mise run check`, `mise run test`, and `mise run build` (Docker build + Trivy scan + health-check smoke test)
 
 ---
 

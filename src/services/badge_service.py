@@ -26,9 +26,7 @@ async def _check_seasonal_badges(user_id: str, post_id: uuid.UUID) -> list[dict]
     # Get ingredients on this post that are seasonal and currently available
     result = (
         supabase.table("post_ingredients")
-        .select(
-            "ingredient_id, ingredients(id, season, available_from, available_until, tier)"
-        )
+        .select("ingredient_id, ingredients(id, season, available_from, available_until, tier)")
         .eq("post_id", str(post_id))
         .execute()
     )
@@ -44,9 +42,7 @@ async def _check_seasonal_badges(user_id: str, post_id: uuid.UUID) -> list[dict]
         if (
             available_from
             and available_until
-            and date.fromisoformat(available_from)
-            <= today
-            <= date.fromisoformat(available_until)
+            and date.fromisoformat(available_from) <= today <= date.fromisoformat(available_until)
         ):
             seasonal_ingredient_ids.add(ing["id"])
 
@@ -54,9 +50,7 @@ async def _check_seasonal_badges(user_id: str, post_id: uuid.UUID) -> list[dict]
         return earned
 
     # Find seasonal badges whose condition_value matches these ingredients
-    badges_result = (
-        supabase.table("badges").select("*").eq("condition_type", "seasonal").execute()
-    )
+    badges_result = supabase.table("badges").select("*").eq("condition_type", "seasonal").execute()
 
     already_earned = _get_already_earned_badge_ids(user_id)
 
@@ -85,18 +79,14 @@ async def _check_streak_badges(user_id: str, post_id: uuid.UUID) -> list[dict]:
 
     streak = _calculate_streak(cast(list[dict[str, Any]], posts_result.data))
 
-    badges_result = (
-        supabase.table("badges").select("*").eq("condition_type", "streak").execute()
-    )
+    badges_result = supabase.table("badges").select("*").eq("condition_type", "streak").execute()
 
     already_earned = _get_already_earned_badge_ids(user_id)
 
     for badge in cast(list[dict[str, Any]], badges_result.data):
         if badge["id"] in already_earned:
             continue
-        required_streak = (
-            cast(dict[str, Any], badge.get("condition_value") or {})
-        ).get("days", 0)
+        required_streak = (cast(dict[str, Any], badge.get("condition_value") or {})).get("days", 0)
         if streak >= required_streak:
             earned.append(_award_badge(user_id, badge["id"], post_id))
 
@@ -123,12 +113,7 @@ def _calculate_streak(posts: list[dict[str, Any]]) -> int:
 
 
 def _get_already_earned_badge_ids(user_id: str) -> set:
-    result = (
-        supabase.table("user_badges")
-        .select("badge_id")
-        .eq("user_id", user_id)
-        .execute()
-    )
+    result = supabase.table("user_badges").select("badge_id").eq("user_id", user_id).execute()
     return {row["badge_id"] for row in cast(list[dict[str, Any]], result.data)}
 
 

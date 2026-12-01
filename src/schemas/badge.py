@@ -1,18 +1,18 @@
 import uuid
 from datetime import datetime
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import BaseModel
 
 
-class BadgeConditionType(str, Enum):
+class BadgeConditionType(StrEnum):
     seasonal = "seasonal"
     streak = "streak"
     ingredient = "ingredient"
     social = "social"
 
 
-class BadgeCategory(str, Enum):
+class BadgeCategory(StrEnum):
     seasonal = "seasonal"
     streak = "streak"
     social = "social"

@@ -4,17 +4,31 @@ run = "uvicorn main:app --reload --host 0.0.0.0 --port 8000 --app-dir src"
 
 [check]
 description = "Lint/Type check with ruff and ty"
-run = ["ruff check src/", "ty check src/"]
+run = [
+  "ruff check src/",
+  "ruff format --check src/",
+  { task = "typecheck" },
+]
+
+[typecheck]
+description = "Type check with ty"
+run = "ty check src/"
 
 [fix]
 description = "Fix linting and formatting issues"
-run = ["ruff check . --fix --exit-zero", "ruff format ."]
+# Always format, but still fail if unfixable lint errors remain
+run = "ruff check . --fix || rc=$?; ruff format .; exit ${rc:-0}"
+
+[test]
+description = "Run tests"
+# Exit code 5 means no tests were collected; there are none yet
+run = "pytest || [ $? -eq 5 ]"
 
 [build]
 description = "Build the Docker image"
-run = """
+run = '''
 docker build \
   --build-arg UV_VERSION="$(mise current uv)" \
   --build-arg PYTHON_VERSION="$(mise current python)" \
-  -t pixel-eat-api .
-"""
+  -t pixel-eat-api:latest .
+'''
