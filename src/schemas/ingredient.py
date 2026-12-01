@@ -1,7 +1,7 @@
-from pydantic import BaseModel
-from typing import Optional
-from enum import Enum
 import uuid
+from enum import Enum
+
+from pydantic import BaseModel
 
 
 class IngredientTier(str, Enum):
@@ -22,9 +22,9 @@ class IngredientResponse(BaseModel):
     name: str
     display_name: str
     tier: IngredientTier
-    season: Optional[Season] = None
-    available_from: Optional[str] = None  # date string YYYY-MM-DD
-    available_until: Optional[str] = None
+    season: Season | None = None
+    available_from: str | None = None  # date string YYYY-MM-DD
+    available_until: str | None = None
     animated: bool
-    animation_type: Optional[str] = None
+    animation_type: str | None = None
     hot: bool

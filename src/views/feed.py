@@ -1,8 +1,10 @@
+from datetime import UTC, datetime
+from typing import Any, cast
+
 from fastapi import APIRouter, Depends
+
 from database import supabase
 from dependencies import get_current_user
-from datetime import datetime, timezone
-from typing import Any, cast
 
 router = APIRouter(prefix="/feed", tags=["feed"])
 
@@ -15,18 +17,18 @@ def _ordinal(n: int) -> str:
 
 def _fmt_date(dt_str: str) -> str:
     try:
-        dt = datetime.fromisoformat(dt_str.replace("Z", "+00:00"))
+        dt = datetime.fromisoformat(dt_str)
         return f"{dt.strftime('%B')} {_ordinal(dt.day)}"
-    except Exception:
+    except TypeError, ValueError:
         return ""
 
 
 def _time_ago(dt_str: str) -> str:
     try:
-        dt = datetime.fromisoformat(dt_str.replace("Z", "+00:00"))
-        now = datetime.now(timezone.utc)
+        dt = datetime.fromisoformat(dt_str)
+        now = datetime.now(UTC)
         if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
+            dt = dt.replace(tzinfo=UTC)
         diff = int((now - dt).total_seconds())
         if diff < 60:
             return "just now"
@@ -38,7 +40,7 @@ def _time_ago(dt_str: str) -> str:
             return f"{h} hour{'s' if h != 1 else ''} ago"
         d = diff // 86400
         return f"{d} day{'s' if d != 1 else ''} ago"
-    except Exception:
+    except TypeError, ValueError:
         return ""
 
 

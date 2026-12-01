@@ -1,30 +1,32 @@
+from collections import Counter
+from datetime import UTC, datetime, timedelta
+from typing import Any, cast
+
 from fastapi import APIRouter, Depends, HTTPException
+
 from database import supabase
 from dependencies import get_current_user
-from datetime import datetime, timezone, timedelta
-from collections import Counter
-from typing import Any, cast
 
 router = APIRouter(prefix="/profile", tags=["profile"])
 
 
 def _week_streak(posts_data: list[dict[str, Any]]) -> int:
     """Count consecutive weeks ending this week that have at least one post."""
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     week_start = now - timedelta(days=now.weekday())
     week_start = week_start.replace(hour=0, minute=0, second=0, microsecond=0)
 
     weeks_with_posts = set()
     for p in posts_data:
         try:
-            dt = datetime.fromisoformat(p["posted_at"].replace("Z", "+00:00"))
+            dt = datetime.fromisoformat(p["posted_at"])
             if dt.tzinfo is None:
-                dt = dt.replace(tzinfo=timezone.utc)
+                dt = dt.replace(tzinfo=UTC)
             ws = dt - timedelta(days=dt.weekday())
             ws = ws.replace(hour=0, minute=0, second=0, microsecond=0)
             weeks_with_posts.add(ws.date())
-        except Exception:
-            pass
+        except KeyError, TypeError, ValueError:
+            continue
 
     streak = 0
     current = week_start

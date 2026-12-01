@@ -1,0 +1,4 @@
+# Copy to .mise/config.local.toml (gitignored) and fill in your values
+[env]
+SUPABASE_URL = "https://your-project.supabase.co"
+SUPABASE_SERVICE_KEY = "your-service-role-key"

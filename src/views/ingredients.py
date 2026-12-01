@@ -1,7 +1,9 @@
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, Depends
-from datetime import date
-from dependencies import get_current_user
+
 from database import supabase
+from dependencies import get_current_user
 
 router = APIRouter(prefix="/ingredients", tags=["ingredients"])
 
@@ -14,7 +16,7 @@ async def list_ingredients(user: dict = Depends(get_current_user)):
 
 @router.get("/seasonal")
 async def list_seasonal_ingredients(user: dict = Depends(get_current_user)):
-    today = date.today().isoformat()
+    today = datetime.now(UTC).date().isoformat()
     result = (
         supabase.table("ingredients")
         .select("*")

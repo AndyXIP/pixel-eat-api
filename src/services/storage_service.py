@@ -1,7 +1,9 @@
-from fastapi import UploadFile
-from database import supabase
-from config import settings
 import uuid
+
+from fastapi import UploadFile
+
+from config import settings
+from database import supabase
 
 
 async def upload_post_photo(file: UploadFile, user_id: str) -> str:

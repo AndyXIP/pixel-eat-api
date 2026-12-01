@@ -1,7 +1,9 @@
+from typing import Any, cast
+
 from fastapi import APIRouter, Depends, HTTPException
+
 from database import supabase
 from dependencies import get_current_user
-from typing import Any, cast
 
 router = APIRouter(prefix="/friends", tags=["friends"])
 

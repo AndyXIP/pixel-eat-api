@@ -1,9 +1,21 @@
-from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
-from fastapi.middleware.cors import CORSMiddleware
-from views import posts, users, ingredients, badges
-from views import feed, diary, events, recipes, profile, friends_mock
 import os
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+
+from views import (
+    badges,
+    diary,
+    events,
+    feed,
+    friends_mock,
+    ingredients,
+    posts,
+    profile,
+    recipes,
+    users,
+)
 
 app = FastAPI(title="Pixel Eat API", version="0.1.0")
 

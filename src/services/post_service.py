@@ -1,10 +1,12 @@
+import uuid
+from datetime import UTC, datetime, timedelta
+from typing import Any, cast
+
 from fastapi import HTTPException, UploadFile, status
-from datetime import datetime, timedelta, timezone
-from typing import Any, List, cast
+
 from database import supabase
 from schemas.post import PostCreate
-from services import storage_service, badge_service
-import uuid
+from services import badge_service, storage_service
 
 VALID_VESSEL_TYPES = {"bowl", "plate", "box", "wrap", "cup", "other"}
 
@@ -28,7 +30,7 @@ async def create_post(
     photo_url = await storage_service.upload_post_photo(photo, user["id"])
 
     # 4. Save post row
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     post_id = uuid.uuid4()
     post_row = {
         "id": str(post_id),
@@ -64,13 +66,11 @@ async def create_post(
     return {**post_row, "badges_earned": new_badges}
 
 
-async def _validate_ingredients(ingredient_ids: List[uuid.UUID]) -> None:
+async def _validate_ingredients(ingredient_ids: list[uuid.UUID]) -> None:
     if not ingredient_ids:
         return
 
-    from datetime import date
-
-    today = date.today().isoformat()
+    today = datetime.now(UTC).date().isoformat()
 
     result = (
         supabase.table("ingredients")
@@ -95,9 +95,12 @@ async def _validate_ingredients(ingredient_ids: List[uuid.UUID]) -> None:
             continue
         available_from = cast(str | None, row.get("available_from"))
         available_until = cast(str | None, row.get("available_until"))
-        if available_from and available_until:
-            if not (available_from <= today <= available_until):
-                raise HTTPException(
-                    status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                    detail=f"Ingredient {row['id']} is not currently available.",
-                )
+        if (
+            available_from
+            and available_until
+            and not (available_from <= today <= available_until)
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=f"Ingredient {row['id']} is not currently available.",
+            )
