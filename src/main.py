@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
+from config import settings
 from views import (
     badges,
     diary,
@@ -17,7 +18,14 @@ from views import (
     users,
 )
 
-app = FastAPI(title="Pixel Eat API", version="0.1.0")
+# Docs are off unless ENABLE_DOCS is set; hiding openapi.json too keeps the schema private
+app = FastAPI(
+    title="Pixel Eat API",
+    version="0.1.0",
+    docs_url="/docs" if settings.enable_docs else None,
+    redoc_url="/redoc" if settings.enable_docs else None,
+    openapi_url="/openapi.json" if settings.enable_docs else None,
+)
 
 app.add_middleware(
     CORSMiddleware,
