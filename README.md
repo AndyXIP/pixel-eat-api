@@ -185,6 +185,8 @@ The API will be available at `http://127.0.0.1:8000`
 - Swagger UI: `http://127.0.0.1:8000/docs`
 - ReDoc: `http://127.0.0.1:8000/redoc`
 
+The docs are on locally (`ENABLE_DOCS` in `.mise/config.toml`) and off by default everywhere else.
+
 **Other tasks** (`mise tasks` lists them all):
 
 | Command | Description |
@@ -208,6 +210,7 @@ All configuration is loaded from environment variables via Pydantic Settings. Lo
 | `SUPABASE_SERVICE_KEY` | Yes | Service role JWT for server-side operations |
 | `STORAGE_BUCKET` | No | Storage bucket name (default: `posts`) |
 | `BASE_URL` | No | API base URL (default: `http://127.0.0.1:8000`) |
+| `ENABLE_DOCS` | No | Serve `/docs`, `/redoc` and `/openapi.json` (default: `false`; `true` locally via mise) |
 
 ---
 

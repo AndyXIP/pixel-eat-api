@@ -15,6 +15,7 @@ locked_verify_provenance = true
 [env]
 UV_PYTHON_PREFERENCE = "only-system"
 STORAGE_BUCKET = "posts"
+ENABLE_DOCS = "true"
 
 [task_config]
 includes = [".mise/tasks.toml"]
