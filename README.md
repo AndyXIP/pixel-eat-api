@@ -91,7 +91,6 @@ Pixel Eat API handles all server-side business logic for the Pixel Eat mobile ap
 - **Uvicorn** — ASGI server
 - **Pydantic v2** — Request/response validation and settings management
 - **Supabase** — Postgres database, file storage, and authentication
-- **python-jose** — JWT validation
 - **python-multipart** — File upload handling
 - **uv** — Fast Python package manager
 - **mise** — Dev tool version manager (Python + uv)
